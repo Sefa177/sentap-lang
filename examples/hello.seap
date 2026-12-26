@@ -1,0 +1,18 @@
+# SENTAP example (English)
+import matematik
+
+let base = 2
+let exp = 3
+print "2 ^^ 3 = " + str(base ^^ exp)
+print "karekok(16) = " + str(matematik.karekok(16))
+
+if base < exp then:
+    print "base is smaller"
+elif base == exp:
+    print "equal"
+else:
+    print "base is greater"
+
+repeat 3 times:
+    base = base + 1
+print "result: " + str(base)

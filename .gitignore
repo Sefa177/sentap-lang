@@ -1,0 +1,13 @@
+/target
+/src
+/ide
+/Cargo.lock
+/Cargo.toml
+/dist
+/.github
+
+# Only these files are tracked by Git
+!.gitignore
+README.md
+README.tr.md
+examples/
