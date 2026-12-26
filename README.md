@@ -11,10 +11,12 @@
 - **Four backends**:
   - default: tree-walking interpreter
   - `--c`: generates C and compiles a native Linux executable (via `tcc` / `gcc` / `clang`)
-  - `--nasm`: generates pure x86-64 Linux NASM assembly and links with `ld` (no C runtime)
+  - `--nasm`: generates pure x86-64 NASM assembly and links with `ld` (no C runtime)
   - `--winc`: generates a Windows `.exe` (via `zig cc` or MinGW)
 - **Pure Rust core**: `std` only, no crates, fast optimized release build.
 - **Bilingual IDE**: `ide/sentap_editor.py` (Tkinter) with TR/EN UI toggle, syntax highlighting, and tooltips.
+- **Windows double-click wizard**: Launch `sentap` with no arguments to start a native Win32 GUI wizard (`MessageBoxW` FFI) for language selection, feature overview, and one-click starter file generation.
+- **`--tutorial` flag**: Show an interactive bilingual CLI tutorial and REPL on any OS.
 
 ## Build
 
@@ -34,6 +36,7 @@ sentap --c examples/hello.seap
 sentap --nasm examples/hello.seap
 sentap --winc examples/hello.seap
 sentap --help
+sentap --tutorial
 ```
 
 Diagnostic/help language follows `LANG` (Turkish when it starts with `tr`, English otherwise) and can be overridden with `--lang tr|en`.

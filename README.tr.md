@@ -15,6 +15,8 @@
   - `--winc`: Windows `.exe` üretir (`zig cc` veya MinGW)
 - **Saf Rust çekirdek**: yalnızca `std`, harici crate yok, optimize edilmiş hızlı derleme.
 - **Çift dilli IDE**: `ide/sentap_editor.py` (Tkinter); TR/EN arayüz, sözdizimi renklendirme ve ipuçları.
+- **Windows tık tık sihirbazı**: `sentap`ı hiç argümanmadan çalıştırarak native Win32 GUI sihirbazı (`MessageBoxW` FFI) ile dil seçimi, özellik genel bakış ve tek tık starter dosyası oluşturma başlatın.
+- **`--tutorial` bayrağı**: Her OS üzerinde interaktif iki dilli CLI eğitim ve REPL gösterin.
 
 ## Derleme
 
@@ -34,6 +36,7 @@ sentap --c examples/merhaba.seap
 sentap --nasm examples/merhaba.seap
 sentap --winc examples/merhaba.seap
 sentap --help
+sentap --tutorial
 ```
 
 Yardım ve hata dili `LANG` değişkeninden algılanır (`tr` ile başlıyorsa Türkçe, aksi halde İngilizce); `--lang tr|en` ile değiştirilebilir.
