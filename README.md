@@ -1,10 +1,10 @@
-# SENTAP
+# SENTAP v2.0.0
 
 *Türkçe okumak için [README.tr.md](README.tr.md)*
 
-**SENTAP** is a bilingual (English / Turkish) programming language designed to combine **Python-level readability** with **pure x86-64 NASM Assembly execution speed**.
+**SENTAP** is a bilingual (English / Turkish) programming language designed to combine **Python-level readability** with **direct x86-64 machine code execution speed** — now with **zero external toolchain dependencies**.
 
-Built with a zero-dependency Rust core, SENTAP compiles `.seap` source files (`.stp` and `.sen` remain supported for backward compatibility) directly into standalone, libc-free machine binaries.
+Built with a zero-dependency Rust core, SENTAP v2.0.0 includes a built-in x86-64 machine code encoder plus native **ELF64 (Linux)** and **PE32+ (Windows `.exe`)** binary emitters. Compile `.seap` source files (`.stp` and `.sen` remain supported for backward compatibility) directly into standalone, libc-free executables in under 1 millisecond — no `nasm`, `ld`, `gcc`, `tcc`, `zig`, or `mingw` required.
 
 ## Benchmarks
 
@@ -34,14 +34,17 @@ Download the standalone binaries from [Releases](https://github.com/Sefa177/sent
 1. Download `sentap-windows-x86_64.exe` from [Releases](https://github.com/Sefa177/sentap-lang/releases).
 2. Double-click the `.exe` to launch the native Windows setup wizard, or run it in terminal.
 
-*(Note: Running `sentap file.seap` requires zero dependencies. Compiling native executables requires `nasm` + `ld` for `--nasm`, `tcc`/`gcc`/`clang` for `--c`, and `zig` or MinGW for `--winc`.)*
+*(Note: Running and natively compiling `sentap file.seap` with `--build`, `--elf`, or `--exe` requires **zero external tools**. Optional backends `--nasm`, `--c`, and `--winc` automatically fall back to the built-in emitter when external toolchains are missing.)*
 
 ## Usage
 
+    sentap --build examples/hello.seap    # Zero-toolchain native binary (ELF64 / PE32+ .exe)
+    sentap --elf examples/hello.seap      # Zero-toolchain static Linux x86-64 ELF64 (./hello)
+    sentap --exe examples/hello.seap      # Zero-toolchain Windows x86-64 PE32+ (hello.exe)
     sentap examples/hello.seap            # Built-in interpreter
-    sentap --nasm examples/hello.seap     # Pure x86-64 NASM binary (./hello_nasm)
-    sentap --c examples/hello.seap        # Native C binary (./hello)
-    sentap --winc examples/hello.seap     # Windows binary (hello.exe)
+    sentap --nasm examples/hello.seap     # x86-64 NASM backend (falls back to built-in ELF64)
+    sentap --c examples/hello.seap        # Native C backend (./hello)
+    sentap --winc examples/hello.seap     # Windows C backend (falls back to built-in PE32+)
     sentap --tutorial                     # Interactive tutorial & live REPL
     sentap --lang tr examples/merhaba.seap
 

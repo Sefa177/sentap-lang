@@ -1,10 +1,10 @@
-# SENTAP
+# SENTAP v2.0.0
 
 *Read in English: [README.md](README.md)*
 
-**SENTAP**, **Python düzeyinde okunabilirliği** doğrudan **saf x86-64 NASM Assembly hızıyla** birleştiren çift dilli (Türkçe / İngilizce) bir programlama dilidir.
+**SENTAP**, **Python düzeyinde okunabilirliği** doğrudan **yerel x86-64 makine kodu hızıyla** birleştiren çift dilli (Türkçe / İngilizce) bir programlama dilidir — artık **hiçbir harici araç zinciri gerektirmez**.
 
-Sıfır bağımlılıklı Rust çekirdeğiyle geliştirilen SENTAP, `.seap` dosyalarını (`.stp` ve `.sen` geriye dönük desteklenir) doğrudan hiçbir dış kütüphaneye (libc) ihtiyaç duymayan bağımsız makine ikililerine derler.
+Sıfır bağımlılıklı Rust çekirdeğiyle geliştirilen SENTAP v2.0.0, yerleşik bir x86-64 makine kodu kodlayıcısı ve doğrudan **ELF64 (Linux)** ile **PE32+ (Windows `.exe`)** ikili üreticisi içerir. `.seap` dosyalarını (`.stp` ve `.sen` geriye dönük desteklenir) `nasm`, `ld`, `gcc`, `tcc`, `zig` veya `mingw` olmadan 1 milisaniyenin altında doğrudan bağımsız, libc gerektirmeyen çalıştırılabilir dosyalara derler.
 
 ## Performans Testleri
 
@@ -34,14 +34,17 @@ Bağımsız ikili dosyaları [Releases](https://github.com/Sefa177/sentap-lang/r
 1. [Releases](https://github.com/Sefa177/sentap-lang/releases) sayfasından `sentap-windows-x86_64.exe` dosyasını indirin.
 2. Doğrudan `.exe` dosyasına çift tıklayarak yerel Windows kurulum sihirbazını başlatın.
 
-*(Not: `sentap dosya.seap` çalıştırmak için hiçbir kurulum gerekmez. Yerel derleme için `--nasm` modunda `nasm` ve `ld`, `--c` modunda `tcc`/`gcc`/`clang`, `--winc` modunda `zig` veya MinGW kullanılır.)*
+*(Not: `sentap dosya.seap` çalıştırmak ve `--build`, `--elf`, `--exe` ile native ikili derlemek için **hiçbir harici araç gerekmez**. İsteğe bağlı `--nasm` ve `--winc` arka uçları, harici araçlar bulunmadığında otomatik olarak yerleşik üreticiye geçer.)*
 
 ## Kullanım
 
+    sentap --build examples/merhaba.seap  # Araçsız native ikili (ELF64 / PE32+ .exe)
+    sentap --elf examples/merhaba.seap    # Araçsız statik Linux x86-64 ELF64 (./merhaba)
+    sentap --exe examples/merhaba.seap    # Araçsız Windows x86-64 PE32+ (merhaba.exe)
     sentap examples/merhaba.seap          # Yerleşik yorumlayıcı
-    sentap --nasm examples/merhaba.seap   # Saf x86-64 NASM ikilisi (./merhaba_nasm)
+    sentap --nasm examples/merhaba.seap   # x86-64 NASM arka ucu (yoksa yerleşik ELF64)
     sentap --c examples/merhaba.seap      # C arka ucu (./merhaba)
-    sentap --winc examples/merhaba.seap   # Windows .exe (merhaba.exe)
+    sentap --winc examples/merhaba.seap   # Windows C arka ucu (yoksa yerleşik PE32+)
     sentap --tutorial                     # Etkileşimli eğitim ve canlı REPL
     sentap --lang en examples/hello.seap
 
