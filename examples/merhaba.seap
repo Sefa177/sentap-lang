@@ -4,7 +4,7 @@ ekle matematik
 tanımla taban = 2
 tanımla us = 3
 yazdır "2 ^^ 3 = " + str(taban ^^ us)
-yazdır "karekok(16) = " + str(matematik.karekok(16))
+yazdır "karekok(16) = " + str(int(matematik.karekok(16)))
 
 eğer taban < us ise:
     yazdır "taban küçük"

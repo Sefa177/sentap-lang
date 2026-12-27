@@ -4,7 +4,7 @@ import matematik
 let base = 2
 let power = 3
 print "2 ^^ 3 = " + str(base ^^ power)
-print "karekok(16) = " + str(matematik.karekok(16))
+print "sqrt(16) = " + str(int(matematik.karekok(16)))
 
 if base < power then:
     print "base is smaller"
