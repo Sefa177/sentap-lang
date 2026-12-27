@@ -47,11 +47,11 @@ Download the standalone binaries from [Releases](https://github.com/Sefa177/sent
 
 ## Language Basics
 
-    import matematik
+    import math
     let base = 2
     let power = 3
     print "2 ^^ 3 = " + str(base ^^ power)
-    print "sqrt(16) = " + str(matematik.sqrt(16))
+    print "sqrt(16) = " + str(int(math.sqrt(16)))
 
 ## License
 
