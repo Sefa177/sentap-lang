@@ -1,77 +1,58 @@
 # SENTAP
 
-*[Read in English: README.md](README.md)*
+*Read in English: [README.md](README.md)*
 
-**SENTAP**, sıfır bağımlılıklı Rust derleyicisi, yorumlayıcısı, C çeviricisi ve saf x86-64 NASM makine kodu üreteci ile çift dilli (Türkçe / İngilizce) bir programlama dilidir. Kaynak dosyalar `.seap` uzantısını kullanır (`.stp` ve `.sen` geriye dönük uyumluluk için desteklenir).
+**SENTAP**, **Python düzeyinde okunabilirliği** doğrudan **saf x86-64 NASM Assembly hızıyla** birleştiren çift dilli (Türkçe / İngilizce) bir programlama dilidir.
 
-## Özellikler
+Sıfır bağımlılıklı Rust çekirdeğiyle geliştirilen SENTAP, `.seap` dosyalarını (`.stp` ve `.sen` geriye dönük desteklenir) doğrudan hiçbir dış kütüphaneye (libc) ihtiyaç duymayan bağımsız makine ikililerine derler.
 
-- **Çift dilli sözdizimi**: Türkçe ve İngilizce anahtar kelimeler serbestçe karıştırılabilir (`tanımla` / `let`, `yazdır` / `print`, `eğer ... ise:` / `if ... then:`, `iken` / `while`, `tekrarla ... kez:` / `repeat ... times:`, `her ... içinde ...:` / `for ... in ...:`, `işlev` / `fn`, `döndür` / `return`, `dur` / `break`, `devam et` / `continue`, `dene:` / `try:`, `hata varsa:` / `catch:`, `ve` / `and`, `veya` / `or`, `değil` / `not`).
-- **Çift dilli komut satırı ve hata mesajları**: `--lang tr|en` ile `LANG` otomatik algılaması geçersiz kılınabilir.
-- **Dört arka uç**:
-  - varsayılan: ağaç yürüyüşlü yorumlayıcı
-  - `--c`: C kodu üretir ve Linux native ikilisi derler (`tcc` / `gcc` / `clang`)
-  - `--nasm`: saf x86-64 Linux NASM assembly üretir ve `ld` ile bağlar (C çalışma zamanı yok)
-  - `--winc`: Windows `.exe` üretir (`zig cc` veya MinGW)
-- **Saf Rust çekirdek**: yalnızca `std`, harici crate yok, optimize edilmiş hızlı derleme.
-- **Çift dilli IDE**: `ide/sentap_editor.py` (Tkinter); TR/EN arayüz, sözdizimi renklendirme ve ipuçları.
-- **Windows tık tık sihirbazı**: `sentap`ı hiç argümanmadan çalıştırarak native Win32 GUI sihirbazı (`MessageBoxW` FFI) ile dil seçimi, özellik genel bakış ve tek tık starter dosyası oluşturma başlatın.
-- **`--tutorial` bayrağı**: Her OS üzerinde interaktif iki dilli CLI eğitim ve REPL gösterin.
+## Performans Testleri
 
-## Derleme
+### 34 Dilli ENIAC Toplama Testi (5.000 Toplama)
+- **01. SENTAP (`--nasm`):** `1.6341 ms` (612x daha hızlı)
+- **02. Zero:** `1.6362 ms`
+- **03. B (BCause):** `1.6705 ms`
+- **04. Assembly (NASM):** `1.7002 ms`
+- **09. C (`gcc -O2`):** `2.3008 ms`
+- **10. Rust (`rustc -O`):** `2.4848 ms`
+- **24. Python 3.15:** `28.7814 ms`
 
-```sh
-cargo build --release
-sudo install -m 0755 target/release/sentap /usr/local/bin/sentap
-```
+### 100.000.000 Döngü Testi
+- **El Yazması NASM Assembly:** `239.89 ms`
+- **SENTAP (`--nasm`):** `240.41 ms`
+- **B (`bcause`):** `549.04 ms`
 
-Yayın profili: `opt-level = 3`, `lto = true`, `codegen-units = 1`, `strip = true`.
+## Kurulum
+
+Bağımsız ikili dosyaları [Releases](https://github.com/Sefa177/sentap-lang/releases) sayfasından indirin:
+
+### Linux (`x86_64`)
+    curl -sL https://github.com/Sefa177/sentap-lang/releases/latest/download/sentap-linux-x86_64 -o sentap
+    chmod +x sentap && sudo mv sentap /usr/local/bin/
+
+### Windows (`x86_64`)
+1. [Releases](https://github.com/Sefa177/sentap-lang/releases) sayfasından `sentap-windows-x86_64.exe` dosyasını indirin.
+2. Doğrudan `.exe` dosyasına çift tıklayarak yerel Windows kurulum sihirbazını başlatın.
+
+*(Not: `sentap dosya.seap` çalıştırmak için hiçbir kurulum gerekmez. Yerel derleme için `--nasm` modunda `nasm` ve `ld`, `--c` modunda `tcc`/`gcc`/`clang`, `--winc` modunda `zig` veya MinGW kullanılır.)*
 
 ## Kullanım
 
-```sh
-sentap examples/merhaba.seap
-sentap --lang en examples/hello.seap
-sentap --c examples/merhaba.seap
-sentap --nasm examples/merhaba.seap
-sentap --winc examples/merhaba.seap
-sentap --help
-sentap --tutorial
-```
+    sentap examples/merhaba.seap          # Yerleşik yorumlayıcı
+    sentap --nasm examples/merhaba.seap   # Saf x86-64 NASM ikilisi (./merhaba_nasm)
+    sentap --c examples/merhaba.seap      # C arka ucu (./merhaba)
+    sentap --winc examples/merhaba.seap   # Windows .exe (merhaba.exe)
+    sentap --tutorial                     # Etkileşimli eğitim ve canlı REPL
+    sentap --lang en examples/hello.seap
 
-Yardım ve hata dili `LANG` değişkeninden algılanır (`tr` ile başlıyorsa Türkçe, aksi halde İngilizce); `--lang tr|en` ile değiştirilebilir.
+## Dil Temelleri
 
-## Dil temelleri
-
-```seap
-ekle matematik
-
-tanımla x = 2 ^^ 3       # tetrasyon (2^(2^2) = 16)
-yazdır x
-yazdır "x = " + str(x)
-
-eğer 0 < x < 100 ve x != 10 ise:
-    yazdır "aralıkta"
-yoksa eğer x == 10 ise:
-    yazdır "on"
-değilse:
-    yazdır "aralık dışında"
-
-her i içinde range(3):
-    yazdır i
-
-işlev kare(n):
-    döndür n * n
-
-yazdır kare(7)
-```
-
-`ekle matematik` / `import matematik` matematik modunu açar (`^` üs, `^^` tetrasyon, `:` bölme, `.` örtük çarpma). Standart kütüphane kancaları: `matematik`, `isletim`, `kaydet`, `bağlam`, `bildirim`. Harici GUI/veri modülleri uyumlu Python çalışma zamanına (`SENTAP_PY`, varsayılan `/usr/local/bin/sentap.py`) devredilir.
-
-## IDE
-
-Sentap Studio'yu açmak için `python3 ide/sentap_editor.py` komutunu çalıştırın. **TR / EN** seçicisi ile menüler, ipuçları, durum çubuğu ve sözdizimi renklendirmesi değiştirilebilir.
+    ekle matematik
+    tanımla taban = 2
+    tanımla us = 3
+    yazdır "2 ^^ 3 = " + str(taban ^^ us)
+    yazdır "karekok(16) = " + str(matematik.karekok(16))
 
 ## Lisans
 
-MIT
+Ücretsiz kullanıma açık derlenmiş ikililer, dokümantasyon ve örnekler [MIT Lisansı](LICENSE) ile sunulmaktadır.

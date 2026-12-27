@@ -1,77 +1,58 @@
 # SENTAP
 
-*[Türkçe okumak için README.tr.md](README.tr.md)*
+*Türkçe okumak için [README.tr.md](README.tr.md)*
 
-**SENTAP** is a bilingual (Turkish / English) programming language with a zero-dependency Rust compiler, interpreter, C transpiler, and pure x86-64 NASM code generator. Source files use the `.seap` extension (`.stp` and `.sen` remain supported for backward compatibility).
+**SENTAP** is a bilingual (English / Turkish) programming language designed to combine **Python-level readability** with **pure x86-64 NASM Assembly execution speed**.
 
-## Features
+Built with a zero-dependency Rust core, SENTAP compiles `.seap` source files (`.stp` and `.sen` remain supported for backward compatibility) directly into standalone, libc-free machine binaries.
 
-- **Bilingual syntax**: Turkish and English keywords can be mixed freely (`tanımla` / `let`, `yazdır` / `print`, `eğer ... ise:` / `if ... then:`, `iken` / `while`, `tekrarla ... kez:` / `repeat ... times:`, `her ... içinde ...:` / `for ... in ...:`, `işlev` / `fn`, `döndür` / `return`, `dur` / `break`, `devam et` / `continue`, `dene:` / `try:`, `hata varsa:` / `catch:`, `ve` / `and`, `veya` / `or`, `değil` / `not`).
-- **Bilingual CLI & diagnostics**: `--lang tr|en` overrides automatic `LANG` detection.
-- **Four backends**:
-  - default: tree-walking interpreter
-  - `--c`: generates C and compiles a native Linux executable (via `tcc` / `gcc` / `clang`)
-  - `--nasm`: generates pure x86-64 NASM assembly and links with `ld` (no C runtime)
-  - `--winc`: generates a Windows `.exe` (via `zig cc` or MinGW)
-- **Pure Rust core**: `std` only, no crates, fast optimized release build.
-- **Bilingual IDE**: `ide/sentap_editor.py` (Tkinter) with TR/EN UI toggle, syntax highlighting, and tooltips.
-- **Windows double-click wizard**: Launch `sentap` with no arguments to start a native Win32 GUI wizard (`MessageBoxW` FFI) for language selection, feature overview, and one-click starter file generation.
-- **`--tutorial` flag**: Show an interactive bilingual CLI tutorial and REPL on any OS.
+## Benchmarks
 
-## Build
+### 34-Language ENIAC Addition Benchmark (5,000 Additions)
+- **01. SENTAP (`--nasm`):** `1.6341 ms` (612x faster)
+- **02. Zero:** `1.6362 ms`
+- **03. B (BCause):** `1.6705 ms`
+- **04. Assembly (NASM):** `1.7002 ms`
+- **09. C (`gcc -O2`):** `2.3008 ms`
+- **10. Rust (`rustc -O`):** `2.4848 ms`
+- **24. Python 3.15:** `28.7814 ms`
 
-```sh
-cargo build --release
-sudo install -m 0755 target/release/sentap /usr/local/bin/sentap
-```
+### 100,000,000 Loop Benchmark (In-Place Peephole Optimization)
+- **Hand-written NASM Assembly:** `239.89 ms`
+- **SENTAP (`--nasm`):** `240.41 ms`
+- **B (`bcause`):** `549.04 ms`
 
-Release profile: `opt-level = 3`, `lto = true`, `codegen-units = 1`, `strip = true`.
+## Installation
+
+Download the standalone binaries from [Releases](https://github.com/Sefa177/sentap-lang/releases):
+
+### Linux (`x86_64`)
+    curl -sL https://github.com/Sefa177/sentap-lang/releases/latest/download/sentap-linux-x86_64 -o sentap
+    chmod +x sentap && sudo mv sentap /usr/local/bin/
+
+### Windows (`x86_64`)
+1. Download `sentap-windows-x86_64.exe` from [Releases](https://github.com/Sefa177/sentap-lang/releases).
+2. Double-click the `.exe` to launch the native Windows setup wizard, or run it in terminal.
+
+*(Note: Running `sentap file.seap` requires zero dependencies. Compiling native executables requires `nasm` + `ld` for `--nasm`, `tcc`/`gcc`/`clang` for `--c`, and `zig` or MinGW for `--winc`.)*
 
 ## Usage
 
-```sh
-sentap examples/hello.seap
-sentap --lang tr examples/merhaba.seap
-sentap --c examples/hello.seap
-sentap --nasm examples/hello.seap
-sentap --winc examples/hello.seap
-sentap --help
-sentap --tutorial
-```
+    sentap examples/hello.seap            # Built-in interpreter
+    sentap --nasm examples/hello.seap     # Pure x86-64 NASM binary (./hello_nasm)
+    sentap --c examples/hello.seap        # Native C binary (./hello)
+    sentap --winc examples/hello.seap     # Windows binary (hello.exe)
+    sentap --tutorial                     # Interactive tutorial & live REPL
+    sentap --lang tr examples/merhaba.seap
 
-Diagnostic/help language follows `LANG` (Turkish when it starts with `tr`, English otherwise) and can be overridden with `--lang tr|en`.
+## Language Basics
 
-## Language basics
-
-```seap
-import matematik
-
-let x = 2 ^^ 3          # tetration (2^(2^2) = 16)
-print x
-print "x = " + str(x)
-
-if 0 < x < 100 and x != 10 then:
-    print "in range"
-elif x == 10:
-    print "ten"
-else:
-    print "out of range"
-
-for i in range(3):
-    print i
-
-fn square(n):
-    return n * n
-
-print square(7)
-```
-
-`ekle matematik` / `import matematik` enables math mode (`^` power, `^^` tetration, `:` division, `.` implicit multiplication). Standard library hooks include `matematik`, `isletim`, `kaydet`, `bağlam`, and `bildirim`; external GUI/data modules are delegated to the compatible Python runtime (`SENTAP_PY`, default `/usr/local/bin/sentap.py`).
-
-## IDE
-
-Run `python3 ide/sentap_editor.py` to open Sentap Studio. Use the **TR / EN** selector to switch menus, tooltips, status bar, and syntax highlighting.
+    import matematik
+    let base = 2
+    let power = 3
+    print "2 ^^ 3 = " + str(base ^^ power)
+    print "sqrt(16) = " + str(matematik.sqrt(16))
 
 ## License
 
-MIT
+Free-to-use compiled binaries, documentation, and examples under the [MIT License](LICENSE).
